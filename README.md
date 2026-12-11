@@ -80,3 +80,7 @@ Saved quotes do not move between origins. Data entered on the private ChatGPT-ho
 The proposed $99 pilot is a service offer and locally prepared brief, not an integrated payment flow. Send quotes and collect payments separately. Browser print/export should receive a final check in the browser you use for business records.
 
 This repository transfer does not deploy to Netlify or change the original site's audience. Private-host identifiers and runtime credentials are not included.
+
+
+## Commercial pilot adoption
+The overview links to a proposed $99 personalized setup offer at `#offer`. The inquiry opens the customer's email client; no payment or automatic sending. Confirm mailbox, scope, terms, owner approval and deployment access before accepting customers. See docs/COMMERCIAL_ADOPTION.md for the Factory-derived launch gate and measurement targets. Existing private launch checklist remains accessible at #launch; it is not an authorization boundary.
