@@ -8,3 +8,23 @@ test('team and overhead scale using person-hours',()=>{const r=calculate({...PRE
 test('tax and deposit use rounded client total and remain outside profit',()=>{const a=calculate({...PRESETS.cleaning,tax:8.25,deposit:33});assert.equal(a.taxAmount,16.09);assert.equal(a.total,211.09);assert.equal(a.depositAmount,69.66);assert.equal(a.balance,141.43);close(a.profit,calculate(PRESETS.cleaning).profit);});
 test('invalid and blank inputs are rejected, including divide by zero',()=>{for(const patch of[{margin:100},{billable:0},{rate:-1},{hours:''},{people:1.5},{travel:Infinity},{round:3},{tax:31},{job:' '}])assert.ok(Object.keys(validate({...PRESETS.cleaning,...patch})).length);});
 test('all templates produce finite recommendations and valid deposit balances',()=>{for(const v of Object.values(PRESETS)){const r=calculate(v);assert.deepEqual(r.errors,{});assert.ok(Number.isFinite(r.total));assert.ok(r.price>=v.minimum);assert.ok(r.effectiveMargin>=v.margin);close(r.depositAmount+r.balance,r.total)}});
+
+import {priceProtection,quoteConversion} from '../dist/pricing.mjs';
+test('price protection exposes pre-tax margin floor, discount capacity and overrun cost',()=>{
+ const p=priceProtection(PRESETS.cleaning);
+ assert.equal(p.breakEven,135.06);
+ assert.equal(p.targetFloor,192.94);
+ assert.equal(p.discountRoom,2.06);
+ assert.equal(p.targetShortfall,0);
+ close(p.extraHourCost,30.1875);
+ close(p.stressProfit,195-135.05625-30.1875);
+});
+test('unsafe discount surfaces required increase and overrun loss; invalid input is rejected',()=>{
+ const p=priceProtection({...PRESETS.cleaning,adjustment:-50,minimum:0,round:1});
+ assert.ok(p.targetShortfall>0);assert.equal(p.discountRoom,0);assert.ok(p.stressProfit<0);
+ assert.equal(priceProtection({...PRESETS.cleaning,rate:0}),null);
+});
+test('conversion excludes drafts, undecided quotes and unknown statuses',()=>{
+ assert.deepEqual(quoteConversion(['Draft','Sent','Accepted','Accepted','Declined','unknown','constructor'].map(status=>({status}))),{draft:1,sent:1,accepted:2,declined:1,decided:3,conversion:2/3*100});
+ assert.equal(quoteConversion([{status:'Sent'}]).conversion,null);
+});
