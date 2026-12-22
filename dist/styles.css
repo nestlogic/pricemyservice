@@ -6,3 +6,14 @@
 @media print{body{background:white;font-size:12px}.sidebar,.topbar,.page-heading,.steps,.quote-layout>aside,.page-foot,#toast,.success-banner,.no-print,#nl-hud-frame{display:none!important}.shell,.main,.content,.quote-layout{display:block;padding:0;margin:0;max-width:none}.quote-paper{border:0;box-shadow:none;border-radius:0;padding:12mm 10mm}.quote-letterhead{color:#173c2b}.quote-letterhead,.quote-meta,.quote-totals,.quote-approval,.quote-table tr{break-inside:avoid}.quote-scope .label,.quote-terms .label{break-after:avoid}.quote-paper *{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4;margin:10mm}}
 svg{width:18px;height:18px;vertical-align:middle;flex-shrink:0}.profile-link span small svg{width:10px;height:10px}.form-bottom span{display:flex;align-items:center;gap:5px}.form-bottom svg{width:12px;height:12px}.section-title .text-link svg{width:13px;height:13px}.summary-top .margin-pill{white-space:nowrap}.quote-layout aside .field{display:block}.method-row:last-of-type{border-bottom:0}
 .profile-link>span{min-width:0;flex:1}.profile-link strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.quote-letterhead>div{min-width:0}.quote-letterhead h2,.quote-scope,.quote-terms{overflow-wrap:anywhere}.quote-letterhead p{overflow-wrap:anywhere}.quote-table td:first-child{overflow-wrap:anywhere}.mobile-brand .brand{gap:7px}@media(max-width:680px){.field label{font-size:11px}.field .help{font-size:10px}.page-foot>div{white-space:normal}.page-heading .subtitle{line-height:1.65}}
+
+@media screen and (max-width: 400px) {
+  .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .step { align-items: flex-start; white-space: normal; }
+  .step b { flex-shrink: 0; }
+  .connector { display: none; }
+  .calculator-grid, .quote-layout { grid-template-columns: minmax(0, 1fr); }
+  .summary-top { display: block; }
+  .summary-top .price { margin-top: 12px; text-align: left; overflow-wrap: anywhere; }
+  .summary-top .margin-pill { width: auto; white-space: normal; }
+}
