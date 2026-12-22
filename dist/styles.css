@@ -17,3 +17,11 @@ svg{width:18px;height:18px;vertical-align:middle;flex-shrink:0}.profile-link spa
   .summary-top .price { margin-top: 12px; text-align: left; overflow-wrap: anywhere; }
   .summary-top .margin-pill { width: auto; white-space: normal; }
 }
+
+.price-protection{margin:16px 0;padding:12px;border:1px solid #dce5d9;border-radius:10px;background:#f7faf5;min-width:0}
+.price-protection h3{margin:0 0 8px;font-size:14px}
+.price-protection .row{gap:8px;align-items:flex-start}
+.price-protection .row span{min-width:0;overflow-wrap:anywhere}
+.price-protection .row strong{flex-shrink:0}
+.price-protection .help{margin:8px 0}
+.price-protection .btn{white-space:normal}
