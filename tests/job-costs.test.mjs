@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { calculate, PRESETS } from '../dist/pricing.mjs';
-import { compareJob, parseActuals } from '../dist/job-costs.mjs';
+import { compareJob, parseActuals, recordActuals, serviceInsights } from '../dist/job-costs.mjs';
 
 const draft = { ...PRESETS.cleaning, tax: 10, deposit: 50 };
 const quote = { draft, result: calculate(draft) };
@@ -54,4 +54,47 @@ test('leaves margin undefined for zero revenue and validates input ranges', () =
   assert.equal(parseActuals(data).other, null);
   data.set('materials', '-1');
   assert.throws(() => parseActuals(data), /Materials/);
+});
+
+test('uses final invoice revenue including discounts without altering approved extras or the quote', () => {
+  const result = compareJob(quote, { ...actuals, approvedExtra: 50, finalRevenue: 150 });
+  assert.equal(result.revenueConfirmed, true);
+  assert.equal(result.actual.revenue, 150);
+  assert.equal(result.actual.profit, -25);
+  assert.equal(result.belowCost, true);
+  assert.equal(compareJob(quote, { ...actuals, finalRevenue: 0 }).actual.margin, null);
+});
+
+test('records scope changes once and keeps the original quote', () => {
+  const initial = recordActuals(quote, { ...actuals, scopeNote: 'Extra room' }, '2026-12-21T00:00:00Z');
+  assert.equal(initial.scopeHistory.length, 1);
+  const same = recordActuals(initial, { ...actuals, scopeNote: 'Extra room' }, '2026-12-21T01:00:00Z');
+  assert.equal(same.scopeHistory.length, 1);
+  const approved = recordActuals(same, { ...actuals, pendingScope: false, approvedExtra: 25, scopeNote: 'Approved' }, '2026-12-21T02:00:00Z');
+  assert.equal(approved.scopeHistory.length, 2);
+  assert.equal(approved.scopeHistory[0].pending, true);
+  assert.equal(approved.scopeHistory[1].approvedExtra, 25);
+  assert.deepEqual(approved.result, quote.result);
+});
+
+test('service profitability uses complete final invoices and isolates currencies', () => {
+  const sample = { ...quote, currency: 'USD' };
+  const entries = [
+    { ...sample, actuals: { ...actuals, finalRevenue: 150 } },
+    { ...sample, actuals: { ...actuals, finalRevenue: 250 } },
+    { ...sample, actuals },
+    { ...sample, actuals: { ...actuals, finalRevenue: 250, materials: null } },
+    { ...sample, status: 'Declined', actuals: { ...actuals, finalRevenue: 250 } },
+    { ...sample, currency: 'CAD', actuals: { ...actuals, finalRevenue: 250 } },
+  ];
+  const groups = serviceInsights(entries);
+  assert.equal(groups.length, 2);
+  const usd = groups.find(group => group.currency === 'USD');
+  assert.equal(usd.count, 2);
+  assert.equal(usd.revenue, 400);
+  assert.equal(usd.profit, 50);
+  assert.equal(usd.margin, 12.5);
+  assert.equal(usd.lossJobs, 1);
+  assert.equal(usd.avgActualCost, 175);
+  assert.equal(usd.referencePrice, 250);
 });
