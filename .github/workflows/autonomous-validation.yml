@@ -9,6 +9,6 @@ concurrency:
   cancel-in-progress: true
 jobs:
   validation:
-    uses: nestlogic/nestlogicai/.github/workflows/reusable-product-validation.yml@62faeae01bfbcac36137fb7ff58255b5412f2ded
+    uses: nestlogic/nestlogicai/.github/workflows/reusable-product-validation.yml@bec473b1dd8e078cf721f332cb424b0b11c4fcc4
     with:
       profile: node-test-build
