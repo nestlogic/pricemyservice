@@ -1,0 +1,14 @@
+name: Factory v2 validation pilot
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: factory-v2-validation-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  validation:
+    uses: nestlogic/nestlogicai/.github/workflows/reusable-product-validation.yml@62faeae01bfbcac36137fb7ff58255b5412f2ded
+    with:
+      profile: node-test-build
